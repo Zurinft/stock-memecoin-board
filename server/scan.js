@@ -59,6 +59,7 @@ async function newestPools(sinceMs) {
 export async function runScan() {
   const started = Date.now();
   const since = started - 24 * 3600 * 1000;
+  if (!process.env.COINGECKO_API_KEY) { const e = new Error('COINGECKO_API_KEY is not set'); e.noKey = true; throw e; }
   const evQueries = [];
   for (const dex of LIQ_EVENT_DEXES) for (const [sort, pages] of [['h24_volume_usd_desc', [1, 2]], ['pool_created_at_desc', [1]]]) for (const pg of pages) evQueries.push(MF + '&dexes=' + dex + '&sort=' + sort + '&page=' + pg);
   const [fresh, top, rwaStock, rwaEtf, rwaCom, evList] = await Promise.all([
@@ -69,6 +70,8 @@ export async function runScan() {
     cg('/rwas/markets?asset_type=commodity&per_page=250').catch(() => []),
     Promise.all(evQueries.map((q) => cg(q).then(parsePage).catch(() => []))).then((a) => a.flat()),
   ]);
+  // never publish an empty board as if it were real: if CoinGecko gave us nothing, fail the scan
+  if (!fresh.rows.length && !top.length && !evList.length) throw new Error('CoinGecko returned no pool data');
   const map = new Map();
   for (const r of [...evList, ...top, ...fresh.rows]) map.set(r.address, r);
   let pools = [...map.values()];
