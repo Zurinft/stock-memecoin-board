@@ -1,0 +1,14 @@
+{
+  "name": "stock-memecoin-board",
+  "version": "0.1.0",
+  "description": "Live board of Solana memecoins priced in tokenized stocks. CoinGecko onchain data + Solana RPC.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "scan": "node scripts/scan-once.mjs",
+    "key-scan": "python3 scripts/key-scan.py"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

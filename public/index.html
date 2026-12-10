@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock-Paired Memecoin Board · Solana</title>
+<meta name="description" content="Live board of Solana memecoins priced in tokenized stocks (NVDAx, QQQx, SPCXx...). CoinGecko onchain data + Solana RPC. data signals only, nfa.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230b1020%22/><path d=%22M6 22l6-7 5 4 9-11%22 stroke=%22%235eead4%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" class="lb"/><path d="M8 27l8-9 6 5 10-12" class="ll"/><circle cx="32" cy="11" r="3" class="ld"/></svg>
+    <div>
+      <h1>Stock-Paired Memecoin Board</h1>
+      <p class="tag">Solana memecoins priced in tokenized stocks, live from <b>CoinGecko</b> onchain data</p>
+    </div>
+  </div>
+  <div class="pills">
+    <span class="pill" id="mkt"><i></i><span>US market</span></span>
+    <span class="pill" id="upd"><i></i><span>Loading…</span></span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="kpi big"><div class="kv" id="k-new">–</div><div class="kl">new Solana pools quoted in a tokenized stock, last 24h</div></div>
+    <div class="kpi"><div class="kv" id="k-memes">–</div><div class="kl">of them are <b>not</b> the stock token<br><span class="muted">memecoins &amp; other tokens priced in a stock</span></div></div>
+    <div class="kpi warn"><div class="kv" id="k-thin">–</div><div class="kl">of those have under $5k liquidity</div></div>
+    <div class="kpi alert"><div class="kv" id="k-look">–</div><div class="kl">reuse the stock's own ticker<br><span class="muted">ticker lookalikes</span></div></div>
+    <div class="kpi"><div class="kv" id="k-pulls">–</div><div class="kl" id="k-pulls-l">liquidity removals seen</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="ch"><h2>What memecoins are priced in</h2><span class="muted">new pools by quote stock, 24h · click to filter</span></div>
+      <div id="byStock" class="bars"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Where they launch</h2><span class="muted">new pools by DEX / launchpad, 24h</span></div>
+      <div id="byDex" class="bars"></div>
+      <div class="ch sub"><h2>Liquidity pulled</h2><span class="muted">latest removals · CoinGecko liquidity_events</span></div>
+      <div id="pulls" class="timeline"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><h2>The stocks on the other side of the pool</h2><span class="muted">tokenized-market price (CoinGecko RWA) · mint account read from Solana RPC</span></div>
+    <div id="stocks" class="stocks"></div>
+  </section>
+
+  <section class="card board">
+    <div class="ch"><h2>Board</h2><span class="muted" id="boardCount"></span></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search token or stock…" autocomplete="off">
+      <select id="fStock"><option value="">All stocks</option></select>
+      <select id="fLiq">
+        <option value="0">Any liquidity</option><option value="100">≥ $100</option><option value="1000">≥ $1k</option><option value="5000">≥ $5k</option><option value="25000">≥ $25k</option>
+      </select>
+      <select id="fAge">
+        <option value="0">Any age</option><option value="1">&lt; 1 hour</option><option value="6">&lt; 6 hours</option><option value="24">&lt; 24 hours</option><option value="168">&lt; 7 days</option>
+      </select>
+      <label class="tg"><input type="checkbox" id="fMeme" checked><span>Memecoins only</span></label>
+      <label class="tg"><input type="checkbox" id="fLook"><span>Lookalikes</span></label>
+      <label class="tg"><input type="checkbox" id="fPull"><span>Liquidity pulled</span></label>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="sym">Token</th><th data-k="stock">Paired with</th><th data-k="dex">DEX</th><th data-k="age" class="r">Age</th>
+          <th data-k="liq" class="r">Liquidity</th><th data-k="vol24" class="r sorted">Vol 24h</th><th data-k="tx" class="r">Txns 24h</th><th data-k="chg24" class="r">24h</th><th>Flags</th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="9" class="empty">Loading live data…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="more"><button id="moreBtn" hidden>Show more</button></div>
+  </section>
+</main>
+
+<footer>
+  <div class="nfa">data signals only, nfa</div>
+  <p>Descriptive market data only. No price predictions, no advice, no trading. Counts come straight from CoinGecko's onchain API (megafilter <code>quote_token_preset=rwa_stock</code>, liquidity events, trades, OHLCV, RWA markets) and Solana mainnet RPC. "Memecoin" here means the pool's base token is not an issuer's tokenized stock, judged by token name. Safe mode hides crude token names.</p>
+  <p class="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Built on <a href="https://solana.com" target="_blank" rel="noopener">Solana</a> · Long Tail hackathon (Analytics, Data &amp; Media) · <a href="https://github.com/Zurinft/stock-memecoin-board" target="_blank" rel="noopener">Source</a></p>
+</footer>
+
+<div id="shade"></div>
+<aside id="drawer" aria-hidden="true">
+  <button id="dclose" aria-label="Close">×</button>
+  <div id="dbody"></div>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>

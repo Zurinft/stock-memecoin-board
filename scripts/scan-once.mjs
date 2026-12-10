@@ -1,0 +1,11 @@
+import { runScan } from '../server/scan.js';
+import fs from 'node:fs';
+const r = await runScan();
+fs.mkdirSync('/tmp/smb', { recursive: true });
+fs.writeFileSync('/tmp/smb/scan.json', JSON.stringify(r));
+const s = r.summary;
+console.log('took', r.tookMs, 'pages', r.megafilterPages, 'pools', r.pools.length, JSON.stringify({ ...s, byStock24: undefined, byDex24: undefined }));
+console.log('byStock', JSON.stringify(s.byStock24));
+console.log('stocks', r.stocks.slice(0, 5).map(x => x.symbol + ' rwa=' + (x.rwa?.price) + ' pool=' + x.priceInPools + ' chain=' + JSON.stringify(x.chain)).join('\n'));
+console.log('pulls', r.pulls.slice(0, 3).map(p => p.base + '/' + p.stock + ' ' + p.t + ' $' + Math.round(p.usd)).join(' | '), 'chainErr', r.chainErr);
+console.log('lookalikes', r.pools.filter(p => p.lookalike).map(p => p.base.symbol + '/' + p.quote.symbol).join(', '));
