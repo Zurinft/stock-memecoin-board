@@ -5,6 +5,8 @@
 > This is a **separate, new project** built from Dec 10, 2026 for the CoinGecko × Superteam **Long Tail** hackathon, **Analytics, Data & Media** track.
 > It is not part of, and shares no code history with, my earlier entry *Solana Token Radar Agent* (AI Agents track).
 
+**Live demo: https://stock-memecoin-board.vercel.app**
+
 **Data signals only, nfa.** No price predictions, no buy/sell calls, no made-up numbers. Everything on screen comes from a live API response.
 
 ## What it shows
